@@ -40,7 +40,7 @@ if ($existingAgent -and $existingAgent.IsRegistered -eq 1 -and [string]::IsNullO
 
 $agentMsiUri = 'https://go.microsoft.com/fwlink/?linkid=2310011'
 $bootLoaderMsiUri = 'https://go.microsoft.com/fwlink/?linkid=2311028'
-$installerDirectory = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$installerDirectory = "$env:windir\Temp"
 $agentMsiPath = Join-Path $installerDirectory 'RDAgent.msi'
 $bootLoaderMsiPath = Join-Path $installerDirectory 'RDAgentBootLoader.msi'
 
@@ -48,6 +48,7 @@ New-Item -Path $installerDirectory -ItemType Directory -Force | Out-Null
 
 try {
     Invoke-WebRequest -Uri $agentMsiUri -OutFile $agentMsiPath -UseBasicParsing
+    Start-Sleep -Seconds 5
     Invoke-WebRequest -Uri $bootLoaderMsiUri -OutFile $bootLoaderMsiPath -UseBasicParsing
 
     Assert-MicrosoftMsiSignature -Path $agentMsiPath

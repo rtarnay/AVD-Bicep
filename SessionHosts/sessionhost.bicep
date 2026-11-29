@@ -10,7 +10,6 @@ param adminUsername string
 param adminPassword string
 
 
-
 var environment = 'test'
 var registrationTokens = hostPool.listRegistrationTokens().value
 var registrationToken = !empty(registrationTokens) ? registrationTokens[0].token : ('No registration tokens found for the host pool.')
