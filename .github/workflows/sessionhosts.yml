@@ -1,0 +1,37 @@
+name: Deploy AVD Session Hosts
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Resource group containing the session-host VNet and Key Vault
+        required: true
+        default: rg-sessionhosts
+        type: string
+      number_of_session_hosts:
+        description: Number of session-host VMs to deploy
+        required: true
+        default: 1
+        type: number
+      script_uri:
+        description: HTTPS URI of InstallAvdSessionHost.ps1, without a SAS query string
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Validate and deploy AVD session hosts
+    uses: ./.github/workflows/sessionhosts-deploy.yml
+    with:
+      azure_client_id: ${{ vars.azure_client_id }}
+      azure_tenant_id: ${{ vars.azure_tenant_id }}
+      azure_subscription_id: add28662-fd96-4fb4-9a1f-2c47e0005245
+      resource_group: ${{ inputs.resource_group }}
+      number_of_session_hosts: ${{ inputs.number_of_session_hosts }}
+      script_uri: ${{ inputs.script_uri }}
+    permissions:
+      contents: read
+      id-token: write

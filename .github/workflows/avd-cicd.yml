@@ -4,9 +4,15 @@ on:
   push:
     branches:
       - main
+    paths:
+      - tarnaylabmain.bicep
+      - tarnaylabavd.bicepparam
   pull_request:
     branches:
       - main
+    paths:
+      - tarnaylabmain.bicep
+      - tarnaylabavd.bicepparam
   workflow_dispatch:
 
 permissions:

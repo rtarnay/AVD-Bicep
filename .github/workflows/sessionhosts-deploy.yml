@@ -1,0 +1,84 @@
+name: Deploy AVD Session Hosts
+
+on:
+  workflow_call:
+    inputs:
+      azure_client_id:
+        description: Azure application/client ID for OIDC
+        required: true
+        type: string
+      azure_tenant_id:
+        description: Microsoft Entra tenant ID
+        required: true
+        type: string
+      azure_subscription_id:
+        description: Azure subscription ID
+        required: true
+        type: string
+      resource_group:
+        description: Resource group to deploy the session hosts into
+        required: true
+        type: string
+      number_of_session_hosts:
+        description: Number of session-host VMs to deploy
+        required: true
+        type: number
+      script_uri:
+        description: HTTPS URI of InstallAvdSessionHost.ps1, without a SAS query string
+        required: true
+        type: string
+
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate session-host Bicep
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Build deployment template
+        run: az bicep build --file SessionHosts/virtualmachine.bicep
+
+      - name: Build deployment parameters
+        run: az bicep build-params --file SessionHosts/sessionhosts.bicepparam --outfile "$env:RUNNER_TEMP\sessionhosts.parameters.json"
+
+  deploy:
+    name: Deploy session hosts
+    needs: validate
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_SUBSCRIPTION_ID: ${{ inputs.azure_subscription_id }}
+      RESOURCE_GROUP: ${{ inputs.resource_group }}
+      NUMBER_OF_SESSION_HOSTS: ${{ inputs.number_of_session_hosts }}
+      SCRIPT_URI: ${{ inputs.script_uri }}
+      DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ inputs.azure_client_id }}
+          tenant-id: ${{ inputs.azure_tenant_id }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preview session-host deployment
+        run: |
+          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --resource-group "$env:RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "numberOfSessionHost=$env:NUMBER_OF_SESSION_HOSTS" "scriptURI=$env:SCRIPT_URI" "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Deploy session-host template
+        run: |
+          az deployment group create --name "$env:DEPLOYMENT_NAME" --resource-group "$env:RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "numberOfSessionHost=$env:NUMBER_OF_SESSION_HOSTS" "scriptURI=$env:SCRIPT_URI" "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
