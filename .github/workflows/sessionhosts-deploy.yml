@@ -15,19 +15,11 @@ on:
         description: Azure subscription ID
         required: true
         type: string
-      resource_group:
-        description: Resource group to deploy the session hosts into
+      azure_location:
+        description: Azure deployment location
         required: true
         type: string
-      number_of_session_hosts:
-        description: Number of session-host VMs to deploy
-        required: true
-        type: number
-      script_uri:
-        description: HTTPS URI of InstallAvdSessionHost.ps1, without a SAS query string
-        required: true
-        type: string
-
+ 
 
 permissions:
   contents: read
@@ -57,10 +49,8 @@ jobs:
       contents: read
       id-token: write
     env:
+      AZURE_LOCATION: ${{ inputs.azure_location }}
       AZURE_SUBSCRIPTION_ID: ${{ inputs.azure_subscription_id }}
-      RESOURCE_GROUP: ${{ inputs.resource_group }}
-      NUMBER_OF_SESSION_HOSTS: ${{ inputs.number_of_session_hosts }}
-      SCRIPT_URI: ${{ inputs.script_uri }}
       DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out repository
@@ -75,10 +65,10 @@ jobs:
 
       - name: Preview session-host deployment
         run: |
-          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --resource-group "$env:RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "numberOfSessionHost=$env:NUMBER_OF_SESSION_HOSTS" "scriptURI=$env:SCRIPT_URI" "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam  "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Deploy session-host template
         run: |
-          az deployment group create --name "$env:DEPLOYMENT_NAME" --resource-group "$env:RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "numberOfSessionHost=$env:NUMBER_OF_SESSION_HOSTS" "scriptURI=$env:SCRIPT_URI" "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          az deployment group create --name "$env:DEPLOYMENT_NAME" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
