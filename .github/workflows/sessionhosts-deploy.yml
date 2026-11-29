@@ -1,4 +1,4 @@
-name: Deploy AVD Session Hosts
+name: AVD Session Host Deployment
 
 on:
   workflow_call:
