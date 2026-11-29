@@ -137,7 +137,6 @@ resource entraIdJoinwithIntune 'Microsoft.Compute/virtualMachines/extensions@202
     type: 'AADLoginForWindows'
     typeHandlerVersion: '1.0'
     autoUpgradeMinorVersion: true
-    enableAutomaticUpgrade:true
     settings: {
       mdmId: '0000000a-0000-0000-c000-000000000000'
     }
