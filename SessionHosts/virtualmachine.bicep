@@ -1,8 +1,8 @@
 
 param numberOfSessionHost int = 1
 param subscriptionId string = 'add28662-fd96-4fb4-9a1f-2c47e0005245'
-param kvResourceGroup string = 'RG-AVD2'
-param kvName string = 'kv-avd-tarnaylab'
+param kvResourceGroup string = 'rg-avd-security'
+param kvName string = 'kv-avd2-tarnaylab'
 @description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
 param scriptURI string
 

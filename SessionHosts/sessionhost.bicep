@@ -27,7 +27,7 @@ resource hostPool 'Microsoft.DesktopVirtualization/hostPools@2025-10-10' existin
 }
 
 resource subnet 'Microsoft.Network/virtualNetworks/subnets@2026-01-01' existing = {  
-  name: 'TARNAYLAB-VNET-AVD2/TARNAYLAB-VNET-SUBNET1-AVD2'
+  name: 'tarnaylab-vnet-avd2/tarnaylab-vnet-subnet1-avd'
 }
 
 
