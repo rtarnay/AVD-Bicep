@@ -49,7 +49,6 @@ New-Item -Path $installerDirectory -ItemType Directory -Force | Out-Null
 
 try {
     Invoke-WebRequest -Uri $agentMsiUri -OutFile $agentMsiPath -UseBasicParsing
-    Start-Sleep -Seconds 5
     Invoke-WebRequest -Uri $bootLoaderMsiUri -OutFile $bootLoaderMsiPath -UseBasicParsing
 
     Assert-MicrosoftMsiSignature -Path $agentMsiPath
