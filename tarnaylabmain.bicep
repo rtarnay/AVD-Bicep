@@ -135,7 +135,7 @@ param powerOnOffContributorRoleDefinitionId string = '40c5ff49-9181-41f8-ae61-14
 
 //AVD Modules for networking, hostpool, scaling plan and Azure File Storage
 
-module networking 'br:tarnaylabacr.azurecr.io/bicep/modules/network:v1.0.0' = {
+module networking './modules/networking.bicep' = {
   name: 'networkingcomponent'
   scope: resourceGroup(resourcegroups.resourceGroupName3)
   params: {
@@ -152,7 +152,7 @@ module networking 'br:tarnaylabacr.azurecr.io/bicep/modules/network:v1.0.0' = {
   ]
 }
 
-module hostPool 'br:tarnaylabacr.azurecr.io/bicep/modules/hostpool:v1.0.0' = {
+module hostPool './modules/hostpool.bicep' = {
   name: 'hostPoolComponent'
   scope: resourceGroup(resourcegroups.resourceGroupName1)
   params: {
@@ -195,7 +195,7 @@ param enableautoscaleplan bool
 @description('Time zone for the scaling plan, e.g., AUS Eastern Standard Time')
 param timeZone string = 'AUS Eastern Standard Time'
 
-module scalingPlan 'br:tarnaylabacr.azurecr.io/bicep/modules/scalingplan:v1.0.0' = if (enableautoscaleplan) {
+module scalingPlan './modules/scaling_personal.bicep' = if (enableautoscaleplan) {
   name: 'scalingPlanComponent'
   scope: resourceGroup(resourcegroups.resourceGroupName1)
   params: {
