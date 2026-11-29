@@ -1,17 +1,24 @@
 
 param location string = resourceGroup().location
-
-param artifactsLocation string 
 param numberOfSessionHost int 
+@description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
+param scriptURI string //Example:https://storageaccount.blob.core.windows.net/Scripts/Register-AVDHost.ps1
+@description('SAS query string for the script blob, without a leading question mark.')
+@secure()
+param scriptSasToken string?
 @secure()
 param adminUsername string
 @secure()
 param adminPassword string
-@secure()
-param hostPoolRegistrationInfoToken string
 
 
+param baseTime string = utcNow()
+var tokenExpiration = dateTimeAdd(baseTime, 'PT2H')
 var environment = 'test'
+var scriptSasTokenQuery = empty(scriptSasToken ?? '') ? '' : '?${scriptSasToken}'
+var scriptURIWithSasToken = '${scriptURI}${scriptSasTokenQuery}'
+var registrationToken = hostPool.listRegistrationTokens(tokenExpiration).value[0].token
+var hostpoolName = hostPool.name
 
 //Existing Resources 
 resource hostPool 'Microsoft.DesktopVirtualization/hostPools@2025-10-10' existing = {
@@ -22,7 +29,6 @@ resource hostPool 'Microsoft.DesktopVirtualization/hostPools@2025-10-10' existin
 resource subnet 'Microsoft.Network/virtualNetworks/subnets@2026-01-01' existing = {  
   name: 'TARNAYLAB-VNET-AVD2/TARNAYLAB-VNET-SUBNET1-AVD2'
 }
-
 
 
 @description('Virtual machine resource object')
@@ -38,7 +44,7 @@ var virtualMachine = {
   imageReference: {
     publisher: 'microsoftwindowsdesktop'
     offer: 'office-365'
-    sku: 'win11-23h2-avd-m365'
+    sku: 'win11-26h2-ent'
     version: 'latest'
   }
 }
@@ -121,43 +127,41 @@ resource vms 'Microsoft.Compute/virtualMachines@2026-04-01' = [for i in range(0,
   }
 }]
 
-resource entraIdJoin 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) :  {
+resource entraIdJoinwithIntune 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) :  {
   parent: vms[i]
-  name: 'AADLoginForWindows'
+  name: 'AADLoginForWindowswithIntune'
   location: location
   properties: {
     publisher: 'Microsoft.Azure.ActiveDirectory'
     type: 'AADLoginForWindows'
     typeHandlerVersion: '1.0'
     autoUpgradeMinorVersion: true
-    enableAutomaticUpgrade: false
+    enableAutomaticUpgrade:true
+    settings: {
+      mdmId: '0000000a-0000-0000-c000-000000000000'
+    }
   }
 }]
 
-resource dcs 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) : {
+resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-01' = [for i in range(0, numberOfSessionHost) : {
   parent: vms[i]
-  name: 'MicrosoftPowershellDSC'
+  name: 'CustomScriptExtension'
   location: location
   properties: {
-    publisher: 'Microsoft.Powershell'
-    type: 'DSC'
-    typeHandlerVersion: '2.83'
+    publisher: 'Microsoft.Compute'
+    type: 'CustomScriptExtension'
+    typeHandlerVersion: '1.10'
     autoUpgradeMinorVersion: true
     settings: {
-      modulesUrl: artifactsLocation
-      configurationFunction: 'Configuration.ps1\\AddSessionHost'
-      properties: {
-        hostPoolName: hostPool.name
-        aadJoin: true
-      }
+      fileUris: [
+        scriptURIWithSasToken
+      ]
     }
     protectedSettings: {
-      properties: {
-        registrationInfoToken: hostPoolRegistrationInfoToken
-      }
+      commandToExecute: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File InstallAvdSessionHost.ps1 -HostPoolName "${hostpoolName}" -RegistrationToken "${registrationToken}"'
     }
   }
   dependsOn: [
-    entraIdJoin
+    entraIdJoinwithIntune
   ]
 }]

@@ -9,6 +9,10 @@ param virtualNetworkId string
 param privateEndpointSubnetId string
 param filePrivateEndpointGroupName string 
 param authenticationMethod string 
+@description('Globally unique name for the StorageV2 account that hosts deployment scripts.')
+param scriptStorageAccountName string
+@description('Private blob container for deployment scripts.')
+param scriptContainerName string = 'scripts'
 
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2026-06-01' =  {
@@ -124,8 +128,95 @@ resource PrivateDnsZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneG
   }
 }
 
+resource scriptStorageAccount 'Microsoft.Storage/storageAccounts@2026-06-01' = {
+  name: toLower(scriptStorageAccountName)
+  location: location
+  sku: {
+    name: 'Standard_LRS'
+  }
+  kind: 'StorageV2'
+  properties: {
+    accessTier: 'Hot'
+    allowBlobPublicAccess: false
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+    publicNetworkAccess: 'Disabled'
+    networkAcls: {
+      bypass: 'None'
+      defaultAction: 'Deny'
+    }
+  }
+}
 
+resource scriptBlobService 'Microsoft.Storage/storageAccounts/blobServices@2026-06-01' = {
+  parent: scriptStorageAccount
+  name: 'default'
+}
+
+resource scriptContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
+  parent: scriptBlobService
+  name: toLower(scriptContainerName)
+  properties: {
+    publicAccess: 'None'
+  }
+}
+
+resource scriptBlobPrivateDnsZone 'Microsoft.Network/privateDnsZones@2024-06-01' = {
+  name: 'privatelink.blob.${environment().suffixes.storage}'
+  location: 'global'
+}
+
+resource scriptBlobPrivateDnsZoneVnetLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01' = {
+  parent: scriptBlobPrivateDnsZone
+  name: 'link_to_${toLower(split(virtualNetworkId, '/')[8])}'
+  location: 'global'
+  properties: {
+    registrationEnabled: false
+    virtualNetwork: {
+      id: virtualNetworkId
+    }
+  }
+}
+
+resource scriptBlobPrivateEndpoint 'Microsoft.Network/privateEndpoints@2026-01-01' = {
+  name: '${scriptStorageAccount.name}-blob-pe'
+  location: location
+  properties: {
+    privateLinkServiceConnections: [
+      {
+        name: '${scriptStorageAccount.name}-blob-connection'
+        properties: {
+          privateLinkServiceId: scriptStorageAccount.id
+          groupIds: [
+            'blob'
+          ]
+        }
+      }
+    ]
+    subnet: {
+      id: privateEndpointSubnetId
+    }
+  }
+}
+
+resource scriptBlobPrivateDnsZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2026-01-01' = {
+  parent: scriptBlobPrivateEndpoint
+  name: 'blob'
+  properties: {
+    privateDnsZoneConfigs: [
+      {
+        name: 'blob'
+        properties: {
+          privateDnsZoneId: scriptBlobPrivateDnsZone.id
+        }
+      }
+    ]
+  }
+}
 
 output storageAccountName string = storageAccount.name
 output storageAccountId string = storageAccount.id
 output fileShareName string = fileShare.name
+output scriptStorageAccountName string = scriptStorageAccount.name
+output scriptContainerName string = scriptContainer.name
+output scriptURI string = 'https://${scriptStorageAccount.name}.blob.${environment().suffixes.storage}/${scriptContainer.name}/InstallAvdSessionHost.ps1'

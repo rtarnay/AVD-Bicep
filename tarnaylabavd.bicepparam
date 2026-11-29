@@ -19,7 +19,7 @@ param logAnalyticsWorkspaceName = 'avd-${environment}-law'
 param hostpooltype  = 'Personal'
 
 //enable Storage Account for FSLogix
-param fslogixEnabled = false
+param fslogixEnabled = true
 
 //enable Storage Account for FSLogix
 param enablemonitoring = false

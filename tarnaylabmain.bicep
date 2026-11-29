@@ -73,6 +73,7 @@ param filePrivateEndpointGroupName string = 'file'
 param fileShareName  string = 'tarnaylabavdfileshare'
 param fileShareQuota int = 100
 param storageAccountName string = 'tarnaylabavd2'
+param scriptStorageAccountName string = 'tarnaylabavdscripts'
 @allowed([
  'AD'
  'AADKERB'
@@ -224,7 +225,7 @@ resource privateEndpointSubnet 'Microsoft.Network/virtualNetworks/subnets@2026-0
   name: privateEndpointSubnetName
 }
 
-module storageAccount 'br:tarnaylabacr.azurecr.io/bicep/modules/storage-account:v1.0.0' = if (fslogixEnabled) {
+module storageAccount './modules/storage.bicep' = if (fslogixEnabled) {
   name: 'storageAccountComponent'
   scope: resourceGroup(resourcegroups.resourceGroupName2)
   params: {
@@ -237,7 +238,7 @@ module storageAccount 'br:tarnaylabacr.azurecr.io/bicep/modules/storage-account:
     privateEndpointSubnetId: privateEndpointSubnet.id
     filePrivateEndpointGroupName: filePrivateEndpointGroupName
     authenticationMethod: authenticationMethod
-    
+    scriptStorageAccountName: scriptStorageAccountName
   }
   dependsOn: [
     rg
