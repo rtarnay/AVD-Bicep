@@ -32,6 +32,7 @@ param hostpoolproperties object = {
   managedPrivateUDP: 'Default'
   publicUDP: 'Default'
   relayUDP: 'Default'
+  customRdpProperty: 'enablerdsaadauth:i:1;redirectwebauthn:i:1;autoreconnection enabled:i:1'
   startVMOnConnect: true
   registrationInfo: {
     expirationTime: dateTimeAdd(utcNow(), 'P2D')
