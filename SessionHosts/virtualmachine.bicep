@@ -6,6 +6,7 @@ param kvName string = 'kv-avd2-tarnaylab'
 param scriptURI string
 
 
+
 resource kv 'Microsoft.KeyVault/vaults@2025-05-01' existing = {
   name: kvName
   scope: resourceGroup(subscriptionId, kvResourceGroup )
@@ -17,6 +18,7 @@ module sessionhost './sessionhost.bicep' = {
   params: {
    scriptURI: scriptURI
     numberOfSessionHost: numberOfSessionHost
+    scriptSASToken:kv.getSecret('scriptSasToken')
     adminUsername: kv.getSecret('vmadminusername')
     adminPassword: kv.getSecret('vmadminpassword')
   

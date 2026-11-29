@@ -3,13 +3,14 @@ param location string = resourceGroup().location
 param numberOfSessionHost int 
 @description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
 param scriptURI string //Example:https://storageaccount.blob.core.windows.net/Scripts/Register-AVDHost.ps1
-
+@secure()
+param scriptSASToken string 
 @secure()
 param adminUsername string
 @secure()
 param adminPassword string
 
-
+var fullScriptURI = '${scriptURI}?${scriptSASToken}'
 var environment = 'test'
 var registrationTokens = hostPool.listRegistrationTokens().value
 var registrationToken = !empty(registrationTokens) ? registrationTokens[0].token : ('No registration tokens found for the host pool.')
@@ -150,7 +151,7 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
     autoUpgradeMinorVersion: true
     settings: {
        fileUris: [
-        scriptURI
+        fullScriptURI
       ]
     }
     protectedSettings:{
