@@ -150,7 +150,7 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
   properties: {
     publisher: 'Microsoft.Compute'
     type: 'CustomScriptExtension'
-    typeHandlerVersion: '2.2'
+    typeHandlerVersion: '1.10'
     autoUpgradeMinorVersion: true
     protectedSettings: {
        fileUris: [
