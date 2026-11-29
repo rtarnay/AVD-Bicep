@@ -38,8 +38,8 @@ if ($existingAgent -and $existingAgent.IsRegistered -eq 1 -and [string]::IsNullO
     exit 0
 }
 
-$agentMsiUri = 'https://query.prod.cms.rt.microsoft.com/cms/api/am/binary/RWrmXv'
-$bootLoaderMsiUri = 'https://query.prod.cms.rt.microsoft.com/cms/api/am/binary/RWrxrH'
+$agentMsiUri = 'https://go.microsoft.com/fwlink/?linkid=2310011'
+$bootLoaderMsiUri = 'https://go.microsoft.com/fwlink/?linkid=2311028'
 $installerDirectory = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 $agentMsiPath = Join-Path $installerDirectory 'RDAgent.msi'
 $bootLoaderMsiPath = Join-Path $installerDirectory 'RDAgentBootLoader.msi'
