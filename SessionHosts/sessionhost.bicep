@@ -149,12 +149,10 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
     type: 'CustomScriptExtension'
     typeHandlerVersion: '1.10'
     autoUpgradeMinorVersion: true
-    settings: {
-      fileUris: [
+    protectedSettings: {
+       fileUris: [
         scriptURIWithSasToken
       ]
-    }
-    protectedSettings: {
       commandToExecute: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File InstallAvdSessionHost.ps1 -HostPoolName "${hostpoolName}" -RegistrationToken "${registrationToken}"'
     }
   }
