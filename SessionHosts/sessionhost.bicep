@@ -129,7 +129,7 @@ resource vms 'Microsoft.Compute/virtualMachines@2026-04-01' = [for i in range(0,
   }
 }]
 
-resource entraIdJoinwithIntune 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) :  {
+resource entraIdJoin 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) :  {
   parent: vms[i]
   name: 'AADLoginForWindows'
   location: location
@@ -160,6 +160,6 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
     }
   }
   dependsOn: [
-    entraIdJoinwithIntune
+    entraIdJoin
   ]
 }]
