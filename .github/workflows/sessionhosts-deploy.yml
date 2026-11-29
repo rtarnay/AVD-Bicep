@@ -15,6 +15,10 @@ on:
         description: Azure subscription ID
         required: true
         type: string
+      azure_resource_group:
+        description: Azure resource group for the session hosts
+        required: true
+        type: string
       azure_location:
         description: Azure deployment location
         required: true
@@ -51,6 +55,7 @@ jobs:
     env:
       AZURE_LOCATION: ${{ inputs.azure_location }}
       AZURE_SUBSCRIPTION_ID: ${{ inputs.azure_subscription_id }}
+      AZURE_RESOURCE_GROUP: ${{ inputs.azure_resource_group }}
       DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out repository
@@ -65,10 +70,10 @@ jobs:
 
       - name: Preview session-host deployment
         run: |
-          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam  "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Deploy session-host template
         run: |
-          az deployment group create --name "$env:DEPLOYMENT_NAME" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          az deployment group create --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
