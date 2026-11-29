@@ -23,6 +23,7 @@ var hostpoolName = hostPool.name
 //Existing Resources 
 resource hostPool 'Microsoft.DesktopVirtualization/hostPools@2025-10-10' existing = {
   name: 'avd-${environment}-personal-hostPool'
+  scope: resourceGroup('rg-avd-controlplane')
  
 }
 
