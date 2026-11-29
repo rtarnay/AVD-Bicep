@@ -75,6 +75,9 @@ resource networkInterface 'Microsoft.Network/networkInterfaces@2026-01-01' = [fo
 resource vms 'Microsoft.Compute/virtualMachines@2026-04-01' = [for i in range(0, numberOfSessionHost) : {
   location: location
   name: '${virtualMachine.name}${i + 1}'
+  identity: {
+    type: 'SystemAssigned'
+  }
   properties: {
     licenseType: virtualMachine.licenseType
     hardwareProfile: {
@@ -147,7 +150,7 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
   properties: {
     publisher: 'Microsoft.Compute'
     type: 'CustomScriptExtension'
-    typeHandlerVersion: '1.10'
+    typeHandlerVersion: '2.2'
     autoUpgradeMinorVersion: true
     protectedSettings: {
        fileUris: [
