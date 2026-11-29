@@ -5,7 +5,7 @@ param kvResourceGroup string = 'rg-avd-security'
 param kvName string = 'kv-avd2-tarnaylab'
 @description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
 param scriptURI string
-param scriptSasToken string
+
 
 resource kv 'Microsoft.KeyVault/vaults@2025-05-01' existing = {
   name: kvName
@@ -18,7 +18,6 @@ module sessionhost './sessionhost.bicep' = {
   params: {
     numberOfSessionHost: numberOfSessionHost
     scriptURI: scriptURI
-    scriptSasToken: scriptSasToken //kv.getSecret('scriptSasToken')
     adminUsername: kv.getSecret('vmadminusername')
     adminPassword: kv.getSecret('vmadminpassword')
   
