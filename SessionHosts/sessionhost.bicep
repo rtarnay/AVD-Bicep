@@ -31,7 +31,7 @@ resource subnet 'Microsoft.Network/virtualNetworks/subnets@2026-01-01' existing 
 
 @description('Virtual machine resource object')
 var virtualMachine = {
-  name: 'azurevm'
+  name: 'avdvm'
   licenseType: 'Windows_Client'
   vmSize: 'Standard_D2ls_v5'
   osDisk: {
