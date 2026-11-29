@@ -131,16 +131,13 @@ resource vms 'Microsoft.Compute/virtualMachines@2026-04-01' = [for i in range(0,
 
 resource entraIdJoinwithIntune 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = [for i in range(0, numberOfSessionHost) :  {
   parent: vms[i]
-  name: 'AADLoginForWindowswithIntune'
+  name: 'AADLoginForWindows'
   location: location
   properties: {
     publisher: 'Microsoft.Azure.ActiveDirectory'
     type: 'AADLoginForWindows'
     typeHandlerVersion: '1.0'
     autoUpgradeMinorVersion: true
-    settings: {
-      mdmId: '0000000a-0000-0000-c000-000000000000'
-    }
   }
 }]
 
