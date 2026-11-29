@@ -170,7 +170,7 @@ module hostPool 'br:tarnaylabacr.azurecr.io/bicep/modules/hostpool:v1.0.0' = {
   ]
 }
 
-module avdInsights 'br:tarnaylabacr.azurecr.io/bicep/modules/monitoring:v1.0.0' = if (enablemonitoring) {
+module avdInsights './modules/avdinsights.bicep' = if (enablemonitoring) {
   scope: resourceGroup(resourcegroups.resourceGroupName1)
   params: {
     location: location
