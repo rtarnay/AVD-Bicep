@@ -5,7 +5,7 @@ param numberOfSessionHost int
 param scriptURI string //Example:https://storageaccount.blob.core.windows.net/Scripts/Register-AVDHost.ps1
 @description('SAS query string for the script blob, without a leading question mark.')
 @secure()
-param scriptSasToken string?
+param scriptSasToken string
 @secure()
 param adminUsername string
 @secure()
@@ -15,7 +15,7 @@ param adminPassword string
 
 var environment = 'test'
 var scriptSasTokenQuery = empty(scriptSasToken ?? '') ? '' : '?${scriptSasToken}'
-var scriptURIWithSasToken = '${scriptURI}${scriptSasTokenQuery}'
+var scriptURIWithSasToken = '${scriptURI}?${scriptSasTokenQuery}'
 var registrationTokens = hostPool.listRegistrationTokens().value
 var registrationToken = !empty(registrationTokens) ? registrationTokens[0].token : ('No registration tokens found for the host pool.')
 var hostpoolName = hostPool.name
