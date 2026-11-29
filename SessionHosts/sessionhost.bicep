@@ -12,12 +12,12 @@ param adminUsername string
 param adminPassword string
 
 
-param baseTime string = utcNow()
-var tokenExpiration = dateTimeAdd(baseTime, 'PT2H')
+
 var environment = 'test'
 var scriptSasTokenQuery = empty(scriptSasToken ?? '') ? '' : '?${scriptSasToken}'
 var scriptURIWithSasToken = '${scriptURI}${scriptSasTokenQuery}'
-var registrationToken = hostPool.listRegistrationTokens(tokenExpiration).value[0].token
+var registrationTokens = hostPool.listRegistrationTokens().value
+var registrationToken = !empty(registrationTokens) ? registrationTokens[0].token : ('No registration tokens found for the host pool.')
 var hostpoolName = hostPool.name
 
 //Existing Resources 
