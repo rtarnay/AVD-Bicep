@@ -3,7 +3,7 @@ param location string = resourceGroup().location
 param numberOfSessionHost int 
 @description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
 param scriptURI string //Example:https://storageaccount.blob.core.windows.net/Scripts/Register-AVDHost.ps1
-@description('SAS query string for the script blob, without a leading question mark.')
+//@description('SAS query string for the script blob, without a leading question mark.')
 
 @secure()
 param adminUsername string

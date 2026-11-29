@@ -3,8 +3,8 @@ param numberOfSessionHost int = 1
 param subscriptionId string = 'add28662-fd96-4fb4-9a1f-2c47e0005245'
 param kvResourceGroup string = 'rg-avd-security'
 param kvName string = 'kv-avd2-tarnaylab'
-@description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
-param scriptURI string
+param scriptURI string = 'https://tarnaylabavdscripts.blob.${environment().suffixes.storage}/scripts/InstallAvdSessionHost.ps1'
+
 
 
 resource kv 'Microsoft.KeyVault/vaults@2025-05-01' existing = {
@@ -16,8 +16,8 @@ resource kv 'Microsoft.KeyVault/vaults@2025-05-01' existing = {
 module sessionhost './sessionhost.bicep' = {
   name: 'deploysessionhost'
   params: {
+   scriptURI: scriptURI
     numberOfSessionHost: numberOfSessionHost
-    scriptURI: scriptURI
     adminUsername: kv.getSecret('vmadminusername')
     adminPassword: kv.getSecret('vmadminpassword')
   
