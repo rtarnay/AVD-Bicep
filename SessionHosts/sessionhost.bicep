@@ -43,7 +43,7 @@ var virtualMachine = {
   }
   imageReference: {
     publisher: 'microsoftwindowsdesktop'
-    offer: 'office-365'
+    offer: 'windows-11'
     sku: 'win11-26h2-ent'
     version: 'latest'
   }
