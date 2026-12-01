@@ -72,6 +72,9 @@ jobs:
           tenant-id: ${{ inputs.azure_tenant_id }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Authenticate to ACR
+        run: az acr login --name tarnaylabacr
+
       - name: Preview subscription deployment
         run: |
           az deployment sub what-if --name "avd-$($env:UNIQUE_EXECUTION_ID)" --location "$env:AZURE_LOCATION" --template-file "${{ inputs.bicep_main }}" --parameters "${{ inputs.bicep_params }}" "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
