@@ -135,7 +135,7 @@ param powerOnOffContributorRoleDefinitionId string = '40c5ff49-9181-41f8-ae61-14
 
 //AVD Modules for networking, hostpool, scaling plan and Azure File Storage
 
-module networking 'br:tarnaylabacr.azurecr.io/bicep/modules/network:v1.0.0' = {
+module networking './modules/networking.bicep' = {
   name: 'networkingcomponent'
   scope: resourceGroup(resourcegroups.resourceGroupName3)
   params: {
