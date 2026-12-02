@@ -5,7 +5,7 @@
 // Deploys AVD Insights for monitoring with Log Analytics Workspace and Azure Monitor
 metadata deploymenttype = 'AVD Deployment - inculding host pool,networking,Azure file storage for FSLogix,Autoscale scaling plan'
 metadata author = 'Robbie Tarnay'
-
+//target scope = 'subscription'  -  this is default value
 targetScope = 'subscription'
 
 @description('Location for all resources.')
