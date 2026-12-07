@@ -3,10 +3,6 @@ param location string = resourceGroup().location
 param numberOfSessionHost int 
 @description('HTTPS URI to the InstallAvdSessionHost.ps1 blob, without a SAS query string.')
 param scriptURI string //Example:https://storageaccount.blob.core.windows.net/Scripts/Register-AVDHost.ps1
-@description('HTTPS URI to the InstallConfigureFsLogix.ps1 blob, without a SAS query string.')
-param fslogixScriptURI string
-@description('Azure Files UNC path used for FSLogix profile containers. This must be provided per environment, e.g., \\\\storageaccount.file.core.windows.net\\fileshare')
-param fslogixProfileSharePath string
 @secure()
 param scriptSASToken string 
 @secure()
@@ -15,7 +11,6 @@ param adminUsername string
 param adminPassword string
 
 var fullScriptURI = '${scriptURI}?${scriptSASToken}'
-var fullFslogixScriptURI = '${fslogixScriptURI}?${scriptSASToken}'
 var environment = 'test'
 var registrationTokens = hostPool.listRegistrationTokens().value
 var registrationToken = !empty(registrationTokens) ? registrationTokens[0].token : ('No registration tokens found for the host pool.')
@@ -165,28 +160,5 @@ resource sessionHostSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-
   }
   dependsOn: [
     entraIdJoin
-  ]
-}]
-
-resource fslogixSetup 'Microsoft.Compute/virtualMachines/extensions@2024-07-01' = [for i in range(0, numberOfSessionHost) : {
-  parent: vms[i]
-  name: 'FSLogixSetup'
-  location: location
-  properties: {
-    publisher: 'Microsoft.Compute'
-    type: 'CustomScriptExtension'
-    typeHandlerVersion: '1.10'
-    autoUpgradeMinorVersion: true
-    settings: {
-      fileUris: [
-        fullFslogixScriptURI
-      ]
-    }
-    protectedSettings: {
-      commandToExecute: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File InstallConfigureFsLogix.ps1 -ProfileSharePath "${fslogixProfileSharePath}"'
-    }
-  }
-  dependsOn: [
-    sessionHostSetup[i]
   ]
 }]
