@@ -5,7 +5,7 @@ param kvResourceGroup string = 'rg-avd-security'
 param kvName string = 'kv-avd2-tarnaylab'
 param scriptURI string
 param fslogixScriptURI string = 'https://tarnaylabavdscripts.blob.core.windows.net/scripts/InstallConfigureFsLogix.ps1'
-param fslogixProfileSharePath string = '\\\\tarnaylabavd2.file.core.windows.net\\tarnaylabavdfileshare'
+param fslogixProfileSharePath string
 
 
 
