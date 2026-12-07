@@ -1,1 +1,17 @@
 Deploy AVD Session Hosts
+
+The deployment installs FSLogix Apps and configures profile containers on every
+session host. `fslogixScriptURI` must point to `InstallConfigureFsLogix.ps1` in
+the scripts blob container; the `scriptSASToken` parameter must grant read access
+to both this script and `InstallAvdSessionHost.ps1`.
+
+`fslogixProfileSharePath` must be the Azure Files UNC path, for example
+`\\tarnaylabavd2.file.core.windows.net\tarnaylabavdfileshare`. The default path
+is derived from the Azure Files HTTPS endpoint configured for this deployment.
+The deployment enables dynamic VHDX profile containers with a 30,000 MB maximum.
+It also enables Microsoft Entra Kerberos ticket retrieval on the session hosts
+using the `CloudKerberosTicketRetrievalEnabled` registry value. A policy refresh
+or reboot is required for this setting to take effect.
+For Microsoft Entra Kerberos, configure the Azure Files identity source and
+assign the required share-level and directory/file permissions to the session
+host identities separately; this deployment only configures FSLogix on the VMs.
