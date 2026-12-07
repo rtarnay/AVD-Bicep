@@ -38,7 +38,7 @@ resource subnet 'Microsoft.Network/virtualNetworks/subnets@2026-01-01' existing 
 var virtualMachine = {
   name: 'avdvm'
   licenseType: 'Windows_Client'
-  vmSize: 'Standard_D2s_v5'
+  vmSize: 'Standard_D4ls_v6'
   osDisk: {
     createOption: 'FromImage'
     storageAccountType: 'Premium_LRS'
