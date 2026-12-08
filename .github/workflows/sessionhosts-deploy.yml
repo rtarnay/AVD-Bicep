@@ -45,35 +45,35 @@ jobs:
       - name: Build deployment parameters
         run: az bicep build-params --file SessionHosts/sessionhosts.bicepparam --outfile "$env:RUNNER_TEMP\sessionhosts.parameters.json"
 
-  # deploy:
-  #   name: Deploy session hosts
-  #   needs: validate
-  #   runs-on: windows-latest
-  #   permissions:
-  #     contents: read
-  #     id-token: write
-  #   env:
-  #     AZURE_LOCATION: ${{ inputs.azure_location }}
-  #     AZURE_SUBSCRIPTION_ID: ${{ inputs.azure_subscription_id }}
-  #     AZURE_RESOURCE_GROUP: ${{ inputs.azure_resource_group }}
-  #     DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
-  #   steps:
-  #     - name: Check out repository
-  #       uses: actions/checkout@v4
+  deploy:
+    name: Deploy session hosts
+    needs: validate
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_LOCATION: ${{ inputs.azure_location }}
+      AZURE_SUBSCRIPTION_ID: ${{ inputs.azure_subscription_id }}
+      AZURE_RESOURCE_GROUP: ${{ inputs.azure_resource_group }}
+      DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-  #     - name: Sign in to Azure with OIDC
-  #       uses: azure/login@v3
-  #       with:
-  #         client-id: ${{ inputs.azure_client_id }}
-  #         tenant-id: ${{ inputs.azure_tenant_id }}
-  #         subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ inputs.azure_client_id }}
+          tenant-id: ${{ inputs.azure_tenant_id }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
-  #     - name: Preview session-host deployment
-  #       run: |
-  #         az deployment group what-if --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
-  #         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preview session-host deployment
+        run: |
+          az deployment group what-if --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-  #     - name: Deploy session-host template
-  #       run: |
-  #         az deployment group create --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
-  #         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Deploy session-host template
+        run: |
+          az deployment group create --name "$env:DEPLOYMENT_NAME" --resource-group "$env:AZURE_RESOURCE_GROUP" --template-file SessionHosts/virtualmachine.bicep --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
