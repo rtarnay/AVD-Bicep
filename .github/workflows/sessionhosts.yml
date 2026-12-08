@@ -34,11 +34,26 @@ jobs:
           "azure_location=australiaeast" >> $env:GITHUB_OUTPUT
 
   build_and_validate:
-    name: Build and validate session-host Bicep
+    name: Build, validate, and preview session-host deployment
     runs-on: windows-latest
+    needs: initialise_variables
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_SUBSCRIPTION_ID: ${{ needs.initialise_variables.outputs.azure_subscription_id }}
+      AZURE_RESOURCE_GROUP: ${{ needs.initialise_variables.outputs.azure_resource_group }}
+      AZURE_DEPLOYMENT_NAME: sessionhosts-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ needs.initialise_variables.outputs.azure_client_id }}
+          tenant-id: ${{ needs.initialise_variables.outputs.azure_tenant_id }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
       - name: Install Bicep
         run: az bicep install
@@ -48,6 +63,32 @@ jobs:
 
       - name: Build deployment parameters
         run: az bicep build-params --file SessionHosts/sessionhosts.bicepparam --outfile "$env:RUNNER_TEMP\sessionhosts.parameters.json"
+
+      - name: Preview session-host deployment
+        shell: pwsh
+        run: |
+          az deployment group what-if `
+            --name "$env:AZURE_DEPLOYMENT_NAME" `
+            --resource-group "$env:AZURE_RESOURCE_GROUP" `
+            --template-file SessionHosts/virtualmachine.bicep `
+            --parameters SessionHosts/sessionhosts.bicepparam "subscriptionId=$env:AZURE_SUBSCRIPTION_ID" `
+            --result-format FullResourcePayloads `
+            --no-pretty-print `
+            --output json |
+            Tee-Object -FilePath "$env:RUNNER_TEMP\sessionhosts-whatif.json"
+
+          $whatIfExitCode = $LASTEXITCODE
+          if ($whatIfExitCode -ne 0) {
+            throw "Azure deployment what-if failed with exit code $whatIfExitCode."
+          }
+
+      - name: Upload what-if report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sessionhosts-whatif-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sessionhosts-whatif.json
+          if-no-files-found: ignore
 
   # deploy:
   #   name: Validate and deploy AVD session hosts
