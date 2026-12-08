@@ -90,18 +90,18 @@ jobs:
           path: ${{ runner.temp }}/sessionhosts-whatif.json
           if-no-files-found: ignore
 
-  # deploy:
-  #   name: Validate and deploy AVD session hosts
-  #   uses: ./.github/workflows/sessionhosts-deploy.yml
-  #   needs:
-  #     - initialise_variables
-  #     - build_and_validate
-  #   with:
-  #     azure_client_id: ${{ needs.initialise_variables.outputs.azure_client_id }}
-  #     azure_tenant_id: ${{ needs.initialise_variables.outputs.azure_tenant_id }}
-  #     azure_subscription_id: ${{ needs.initialise_variables.outputs.azure_subscription_id }}
-  #     azure_resource_group: ${{ needs.initialise_variables.outputs.azure_resource_group }}
-  #     azure_location: ${{ needs.initialise_variables.outputs.azure_location }}
-  #   permissions:
-  #     contents: read
-  #     id-token: write
+  deploy:
+    name: Validate and deploy AVD session hosts
+    uses: ./.github/workflows/sessionhosts-deploy.yml
+    needs:
+      - initialise_variables
+      - build_and_validate
+    with:
+      azure_client_id: ${{ needs.initialise_variables.outputs.azure_client_id }}
+      azure_tenant_id: ${{ needs.initialise_variables.outputs.azure_tenant_id }}
+      azure_subscription_id: ${{ needs.initialise_variables.outputs.azure_subscription_id }}
+      azure_resource_group: ${{ needs.initialise_variables.outputs.azure_resource_group }}
+      azure_location: ${{ needs.initialise_variables.outputs.azure_location }}
+    permissions:
+      contents: read
+      id-token: write

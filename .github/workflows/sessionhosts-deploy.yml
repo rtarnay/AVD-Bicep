@@ -44,7 +44,7 @@ jobs:
 
       - name: Build deployment parameters
         run: az bicep build-params --file SessionHosts/sessionhosts.bicepparam --outfile "$env:RUNNER_TEMP\sessionhosts.parameters.json"
-
+#Run the deployment
   deploy:
     name: Deploy session hosts
     needs: validate
