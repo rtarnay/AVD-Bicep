@@ -7,15 +7,60 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Validate and deploy AVD session hosts
-    uses: ./.github/workflows/sessionhosts-deploy.yml
-    with:
-      azure_client_id: ${{ vars.azure_client_id }}
-      azure_tenant_id: ${{ vars.azure_tenant_id }}
-      azure_subscription_id: add28662-fd96-4fb4-9a1f-2c47e0005245
-      azure_resource_group: rg-avd-sessionhosts
-      azure_location: australiaeast
-    permissions:
-      contents: read
-      id-token: write
+  initialise_variables:
+    name: Initialise deployment variables
+    runs-on: windows-latest
+    outputs:
+      azure_client_id: ${{ steps.variables.outputs.azure_client_id }}
+      azure_tenant_id: ${{ steps.variables.outputs.azure_tenant_id }}
+      azure_subscription_id: ${{ steps.variables.outputs.azure_subscription_id }}
+      azure_resource_group: ${{ steps.variables.outputs.azure_resource_group }}
+      azure_location: ${{ steps.variables.outputs.azure_location }}
+    steps:
+      - name: Set deployment variables
+        id: variables
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ vars.azure_client_id }}
+          AZURE_TENANT_ID: ${{ vars.azure_tenant_id }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID) -or [string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID)) {
+            throw 'The azure_client_id and azure_tenant_id repository variables must be configured.'
+          }
+          "azure_client_id=$env:AZURE_CLIENT_ID" >> $env:GITHUB_OUTPUT
+          "azure_tenant_id=$env:AZURE_TENANT_ID" >> $env:GITHUB_OUTPUT
+          "azure_subscription_id=add28662-fd96-4fb4-9a1f-2c47e0005245" >> $env:GITHUB_OUTPUT
+          "azure_resource_group=rg-avd-sessionhosts" >> $env:GITHUB_OUTPUT
+          "azure_location=australiaeast" >> $env:GITHUB_OUTPUT
+
+  build_and_validate:
+    name: Build and validate session-host Bicep
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Build deployment template
+        run: az bicep build --file SessionHosts/virtualmachine.bicep
+
+      - name: Build deployment parameters
+        run: az bicep build-params --file SessionHosts/sessionhosts.bicepparam --outfile "$env:RUNNER_TEMP\sessionhosts.parameters.json"
+
+  # deploy:
+  #   name: Validate and deploy AVD session hosts
+  #   uses: ./.github/workflows/sessionhosts-deploy.yml
+  #   needs:
+  #     - initialise_variables
+  #     - build_and_validate
+  #   with:
+  #     azure_client_id: ${{ needs.initialise_variables.outputs.azure_client_id }}
+  #     azure_tenant_id: ${{ needs.initialise_variables.outputs.azure_tenant_id }}
+  #     azure_subscription_id: ${{ needs.initialise_variables.outputs.azure_subscription_id }}
+  #     azure_resource_group: ${{ needs.initialise_variables.outputs.azure_resource_group }}
+  #     azure_location: ${{ needs.initialise_variables.outputs.azure_location }}
+  #   permissions:
+  #     contents: read
+  #     id-token: write
